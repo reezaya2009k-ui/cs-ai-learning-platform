@@ -89,3 +89,10 @@ Lessons, challenges and progress are designed to be preserved across sessions.
 <sub>Real over decorative — working systems, clean interfaces, honest limits.</sub>
 
 </div>
+
+## Protocol constants
+
+Curriculum and learner-state metadata lives in `client/src/constants.ts`.
+`App.tsx` consumes the protocol version in its React Query cache key and the
+shared stale-time value, so protocol changes cannot silently reuse stale
+learner state.

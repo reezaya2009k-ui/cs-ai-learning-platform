@@ -7,6 +7,11 @@ import { api } from "./api";
 import { chapters, glossary, plan6, resources, type Chapter, type Lesson } from "./data";
 import { chapterMeta, deep, hardQuiz, labCodeFor } from "./deep";
 import { Lab, examples } from "./Lab";
+import {
+  LEARNER_STATE_STALE_TIME_MS,
+  LEARNING_PROTOCOL,
+  LEARNING_PROTOCOL_VERSION,
+} from "./constants";
 import hero from "./assets/hero.webp";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -17,8 +22,15 @@ type View = "home" | "lessons" | "lab" | "road" | "quiz" | "words";
 const quizOf = (c: Chapter) => [...c.quiz, ...(hardQuiz[c.id] ?? [])];
 
 export function App() {
+  document.documentElement.dataset.learningProtocol = LEARNING_PROTOCOL;
+  document.documentElement.dataset.learningProtocolVersion =
+    LEARNING_PROTOCOL_VERSION;
   const qc = useQueryClient();
-  const state = useQuery({ queryKey: ["state"], queryFn: () => api.getState({}) });
+  const state = useQuery({
+    queryKey: ["state", LEARNING_PROTOCOL_VERSION],
+    queryFn: () => api.getState({}),
+    staleTime: LEARNER_STATE_STALE_TIME_MS,
+  });
   const [view, setView] = useState<View>("home");
   const [openId, setOpenId] = useState<string | null>(null);
   const [q, setQ] = useState(""); const [chF, setChF] = useState("all"); const [lvF, setLvF] = useState("all");
